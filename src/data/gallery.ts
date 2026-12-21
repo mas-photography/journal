@@ -331,8 +331,34 @@ export const albums: Album[] = [
       { src: 'gallery/ringling/ringling_trhymom2.jpg', alt: '天人合一 from Mom: a series (2)', caption: '天人合一 from Mom: a series (2)' },
       { src: 'gallery/ringling/ringling_trhymom3.jpg', alt: '天人合一 from Mom: a series (3)', caption: '天人合一 from Mom: a series (3)' },
       { src: 'gallery/ringling/ringling_walkingunderpinkarches.jpg', alt: 'What better way to spend the afternoon than walking under pink arches?', caption: 'What better way to spend the afternoon than walking under pink arches?' },
-
-
     ],
   },
+  {
+    slug: 'moms_kitchen',
+    title: 'Mom\'s Kitchen',
+    group: 'Florida',
+    x: 0.68,
+    y: 0.86,
+    track: 'https://soundcloud.com/vavamaoyanqi/no-roots-feat',
+    photos: [
+      { src: 'gallery/moms_kitchen/momskitchen_dumplings1.jpg', alt: 'Mom\'s 饺子: a series (1)', caption: 'Mom\'s 饺子: a series (1)' },
+      { src: 'gallery/moms_kitchen/momskitchen_dumplings2.jpg', alt: 'Mom\'s 饺子: a series (2)', caption: 'Mom\'s 饺子: a series (2)' },
+      { src: 'gallery/moms_kitchen/momskitchen_dumplings3.jpg', alt: 'Mom\'s 饺子: a series (3)', caption: 'Mom\'s 饺子: a series (3)' },
+      { src: 'gallery/moms_kitchen/momskitchen_dumplings4.jpg', alt: 'Mom\'s 饺子: a series (4)', caption: 'Mom\'s 饺子: a series (4)' },
+      { src: 'gallery/moms_kitchen/momskitchen_dumplings5.jpg', alt: 'Mom\'s 饺子: a series (5)', caption: 'Mom\'s 饺子: a series (5)' },
+      { src: 'gallery/moms_kitchen/momskitchen_dumplings6.jpg', alt: 'Mom\'s 饺子: a series (6)', caption: 'Mom\'s 饺子: a series (6)' },
+      { src: 'gallery/moms_kitchen/momskitchen_dumplings7.jpg', alt: 'Mom\'s 饺子: a series (7)', caption: 'Mom\'s 饺子: a series (7)' },
+      { src: 'gallery/moms_kitchen/momskitchen_dumplings8.jpg', alt: 'Mom\'s 饺子: a series (8)', caption: 'Mom\'s 饺子: a series (8)' },
+      { src: 'gallery/moms_kitchen/momskitchen_dumplings9.jpg', alt: 'Mom\'s 饺子: a series (9)', caption: 'Mom\'s 饺子: a series (9)' },
+      { src: 'gallery/moms_kitchen/momskitchen_dumplings10.jpg', alt: 'Mom\'s 饺子: a series (10)', caption: 'Mom\'s 饺子: a series (10)' },
+      { src: 'gallery/moms_kitchen/momskitchen_dumplings11.jpg', alt: 'Mom\'s 饺子: a series (11)', caption: 'Mom\'s 饺子: a series (11)' },
+      { src: 'gallery/moms_kitchen/momskitchen_tea1.jpg', alt: '绿茶: a series (1)', caption: '绿茶: a series (1)' },
+      { src: 'gallery/moms_kitchen/momskitchen_tea2.jpg', alt: '绿茶: a series (2)', caption: '绿茶: a series (2)' },
+      { src: 'gallery/moms_kitchen/momskitchen_tea3.jpg', alt: '绿茶: a series (3)', caption: '绿茶: a series (3)' },
+      { src: 'gallery/moms_kitchen/momskitchen_tea4.jpg', alt: '绿茶: a series (4)', caption: '绿茶: a series (4)' },
+      { src: 'gallery/moms_kitchen/momskitchen_tea5.jpg', alt: '绿茶: a series (5)', caption: '绿茶: a series (5)' },
+      
+    ],
+  },
+  
 ];
