@@ -95,7 +95,7 @@ const isAboutActive = currentPathname === `${baseUrl}/about` || currentPathname.
     {musicTracks.map((track) => (
         <iframe
             class="music-player-frame"
-            src={playerSrc(track)}
+            data-src={playerSrc(track)}
             data-track={track}
             allow="autoplay; encrypted-media"
             title="Background music"
@@ -637,22 +637,28 @@ setupNavigationFeedback();
     const galleryPath = `${base}/gallery`;
     const MUTED_KEY = 'music-muted';
     const HINT_KEY = 'ig-hint-dismissed';
-    const TAP_FALLBACK_MS = 3000;
+    const TAP_FALLBACK_MS = 3000;   // loaded, but the song hasn't started
+    const LOAD_FALLBACK_MS = 10000; // the player still hasn't loaded
+    const MAX_PLAYERS = 4;          // most players kept loaded at once
 
     const header = document.querySelector('header');
     const button = document.getElementById('music-toggle') as HTMLButtonElement | null;
     const hint = document.getElementById('ig-hint');
     const hintClose = document.getElementById('ig-hint-close');
-    const frames = Array.from(document.querySelectorAll<HTMLIFrameElement>('iframe.music-player-frame'));
-    const knownTracks = new Set(frames.map((frame) => frame.dataset.track ?? ''));
-    const defaultTrack = frames[0]?.dataset.track ?? '';
+
+    // One frame per song. Each stays empty until its song is needed.
+    const frames = new Map<string, HTMLIFrameElement>();
+    document.querySelectorAll<HTMLIFrameElement>('iframe.music-player-frame').forEach((frame) => {
+        frames.set(frame.dataset.track ?? '', frame);
+    });
+    const defaultTrack = [...frames.keys()][0] ?? '';
 
     // Instagram's in-app browser (add ?ig to the URL to preview this in Chrome)
     const inInstagram = /Instagram/i.test(navigator.userAgent) || new URLSearchParams(location.search).has('ig');
     if (inInstagram && header) header.dataset.instagram = '';
 
     type Player = { widget: any; ready: boolean };
-    const players = new Map<string, Player>();
+    const players = new Map<string, Player>(); // loaded players, least recently used first
     let currentTrack = defaultTrack;
     let isPlaying = false;
     let wantsPlay = false;
@@ -676,8 +682,8 @@ setupNavigationFeedback();
 
     // Mark the current song's player (the one shown as the slim bar when needed)
     function markCurrent() {
-        for (const frame of frames) {
-            frame.classList.toggle('is-current', frame.dataset.track === currentTrack);
+        for (const [track, frame] of frames) {
+            frame.classList.toggle('is-current', track === currentTrack);
         }
     }
 
@@ -689,15 +695,16 @@ setupNavigationFeedback();
     function watchForBlockedPlay() {
         window.clearTimeout(tapTimer);
         setNeedsTap(false);
+        const wait = current()?.ready ? TAP_FALLBACK_MS : LOAD_FALLBACK_MS;
         tapTimer = window.setTimeout(() => {
             if (!wantsPlay) return;
             const player = current();
             if (!player?.ready) { setNeedsTap(true); return; }
             // Check whether the song is actually moving, not just whether SoundCloud said "playing"
             player.widget.getPosition((position: number) => {
-                if (wantsPlay && position < 1000) setNeedsTap(true);
+                if (wantsPlay && player === current() && position < 1000) setNeedsTap(true);
             });
-        }, TAP_FALLBACK_MS);
+        }, wait);
     }
     function stopWatching() {
         window.clearTimeout(tapTimer);
@@ -716,9 +723,90 @@ setupNavigationFeedback();
         button.setAttribute('aria-label', isPlaying ? 'Pause music' : 'Play music');
     }
 
+    // Swap in a fresh copy of a song's frame, either loading or empty
+    function replaceFrame(track: string, load: boolean) {
+        const old = frames.get(track);
+        if (!old) return;
+        const fresh = old.cloneNode() as HTMLIFrameElement;
+        if (load) fresh.src = fresh.dataset.src ?? '';
+        else fresh.removeAttribute('src');
+        old.replaceWith(fresh);
+        frames.set(track, fresh);
+        return fresh;
+    }
+
+    // Unload the least recently used songs, but never the current or home song
+    function unloadExtras() {
+        for (const track of [...players.keys()]) {
+            if (players.size <= MAX_PLAYERS) return;
+            if (track === currentTrack || track === defaultTrack) continue;
+            players.delete(track);
+            replaceFrame(track, false);
+        }
+    }
+
+    // Load a song's player if it isn't loaded already
+    function loadPlayer(track: string) {
+        const SC = (window as any).SC;
+        if (!SC?.Widget) return; // SoundCloud's script isn't here yet; it loads the current song when it is
+
+        const existing = players.get(track);
+        if (existing) {
+            // Move to the end of the list: most recently used
+            players.delete(track);
+            players.set(track, existing);
+            return;
+        }
+
+        const frame = replaceFrame(track, true);
+        if (!frame) return;
+        const widget = SC.Widget(frame);
+        const player: Player = { widget, ready: false };
+        players.set(track, player);
+
+        const markReady = () => {
+            if (player.ready) return;
+            player.ready = true;
+            if (track === currentTrack && wantsPlay) {
+                widget.play();
+                watchForBlockedPlay();
+            }
+        };
+        widget.bind(SC.Widget.Events.READY, markReady);
+        // Backup in case READY is missed: this only gets an answer once the player is ready
+        widget.getCurrentSound(() => markReady());
+
+        widget.bind(SC.Widget.Events.PLAY, () => {
+            // Only the current song may play
+            if (track !== currentTrack) { widget.pause(); return; }
+            isPlaying = true;
+            wantsPlay = true;
+            updateButton();
+        });
+        // Hide the play bar only once the song is really moving
+        widget.bind(SC.Widget.Events.PLAY_PROGRESS, (event: any) => {
+            if (track === currentTrack && event?.currentPosition > 1000) stopWatching();
+        });
+        widget.bind(SC.Widget.Events.PAUSE, () => {
+            if (track !== currentTrack) return;
+            isPlaying = false;
+            updateButton();
+        });
+        widget.bind(SC.Widget.Events.FINISH, () => {
+            if (track !== currentTrack) return;
+            widget.seekTo(0);
+            widget.play();
+        });
+
+        unloadExtras();
+    }
+
     function play() {
         wantsPlay = true;
-        current()?.widget.play();
+        loadPlayer(currentTrack);
+        // If it's still loading, it starts by itself once it's ready
+        const player = current();
+        if (player?.ready) player.widget.play();
         watchForBlockedPlay();
     }
 
@@ -728,20 +816,23 @@ setupNavigationFeedback();
         current()?.widget.pause();
     }
 
-    // Switch to another preloaded player instead of reloading one
+    // Switch songs, loading the new one if needed
     function setTrack(track: string) {
-        if (!knownTracks.has(track)) track = defaultTrack;
+        if (!frames.has(track)) track = defaultTrack;
         if (track === currentTrack) return;
         const previous = current();
         currentTrack = track;
-        markCurrent();
         previous?.widget.pause();
         isPlaying = false;
         updateButton();
+        loadPlayer(track);
+        markCurrent();
         if (wantsPlay) {
             const next = current();
-            next?.widget.seekTo(0);
-            next?.widget.play();
+            if (next?.ready) {
+                next.widget.seekTo(0);
+                next.widget.play();
+            }
             watchForBlockedPlay();
         } else {
             stopWatching();
@@ -766,48 +857,11 @@ setupNavigationFeedback();
         if (hint) hint.hidden = true;
     });
 
-    if (button && frames.length) {
-        loadSoundCloudApi().then(() => {
-            const SC = (window as any).SC;
-            for (const frame of frames) {
-                const track = frame.dataset.track ?? '';
-                const widget = SC.Widget(frame);
-                const player: Player = { widget, ready: false };
-                players.set(track, player);
-
-                const markReady = () => {
-                    if (player.ready) return;
-                    player.ready = true;
-                    if (track === currentTrack && wantsPlay) widget.play();
-                };
-                widget.bind(SC.Widget.Events.READY, markReady);
-                // If this player finished loading before we connected, READY never arrives.
-                // Asking it for its song gets an answer only once it's ready, so either way we find out.
-                widget.getCurrentSound(() => markReady());
-
-                widget.bind(SC.Widget.Events.PLAY, () => {
-                    // Only the current song may play
-                    if (track !== currentTrack) { widget.pause(); return; }
-                    isPlaying = true;
-                    wantsPlay = true;
-                    updateButton();
-                });
-                // Hide the play bar only once the song is really moving
-                widget.bind(SC.Widget.Events.PLAY_PROGRESS, (event: any) => {
-                    if (track === currentTrack && event?.currentPosition > 1000) stopWatching();
-                });
-                widget.bind(SC.Widget.Events.PAUSE, () => {
-                    if (track !== currentTrack) return;
-                    isPlaying = false;
-                    updateButton();
-                });
-                widget.bind(SC.Widget.Events.FINISH, () => {
-                    if (track !== currentTrack) return;
-                    widget.seekTo(0);
-                    widget.play();
-                });
-            }
-        });
+    if (button && frames.size) {
+        // Load only the current song; the others wait until their album is opened
+        loadSoundCloudApi()
+            .then(() => loadPlayer(currentTrack))
+            .catch(() => console.warn('SoundCloud could not be loaded'));
 
         // Speaker button: pausing remembers the choice, playing clears it
         button.addEventListener('click', () => {
