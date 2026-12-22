@@ -506,4 +506,28 @@ export const albums: Album[] = [
       
     ],
   },
+  {
+    slug: 'the_atlantic',
+    title: 'The Atlantic',
+    group: 'Florida',
+    x: 0.2,
+    y: 0.2,
+    track: 'https://soundcloud.com/paramore/rose-colored-boy',
+    photos: [
+      { src: 'gallery/the_atlantic/florida_atlantic1.jpg', alt: 'Flagler Beach', caption: 'Flagler Beach' },
+      { src: 'gallery/the_atlantic/florida_atlantic2.jpg', alt: 'Early morning silhouette', caption: 'Early morning silhouette' },
+      { src: 'gallery/the_atlantic/florida_atlantic3.jpg', alt: 'Early morning sunrise', caption: 'Early morning sunrise' },
+      { src: 'gallery/the_atlantic/florida_atlantic4.jpg', alt: 'Sun rays', caption: 'Sun rays' },
+      { src: 'gallery/the_atlantic/florida_atlantic5.jpg', alt: 'Boat (1)', caption: 'Boat (1)' },
+      { src: 'gallery/the_atlantic/florida_atlantic6.jpg', alt: 'Boat (2)', caption: 'Boat (2)' },
+      { src: 'gallery/the_atlantic/florida_atlantic7.jpg', alt: 'Boat (3)', caption: 'Boat (3)' },
+      { src: 'gallery/the_atlantic/florida_atlantic8.jpg', alt: 'Boat (4)', caption: 'Boat (4)' },
+      { src: 'gallery/the_atlantic/florida_atlantic9.jpg', alt: 'Boat (5)', caption: 'Boat (5)' },
+      { src: 'gallery/the_atlantic/florida_atlantic10.jpg', alt: 'Boat (6)', caption: 'Boat (6)' },
+      { src: 'gallery/the_atlantic/florida_atlantic11.jpg', alt: 'Boat (7)', caption: 'Boat (7)' },
+      { src: 'gallery/the_atlantic/florida_atlantic12.jpg', alt: 'Boat (8)', caption: 'Boat (8)' },
+      { src: 'gallery/the_atlantic/florida_atlantic13.jpg', alt: 'St. Augustine', caption: 'St. Augustine' },
+    ],
+  },
+ 
 ];
