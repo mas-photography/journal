@@ -678,5 +678,25 @@ export const albums: Album[] = [
       { src: 'gallery/lassen/lassenpeak14.jpg', alt: 'Another day another volcano (14) | Lassen Peak', caption: 'Another day another volcano (14) | Lassen Peak' },
     ],
   },
- 
+ {
+    slug: 'andie',
+    title: 'TX State Capitol: Andie\'s attorney portraits',
+    group: 'Texas',
+    x: 0.92,
+    y: 0.9,
+    track: 'https://soundcloud.com/iam-doechii/doechii-nissan-altima',
+    photos: [
+      { src: 'gallery/andie/andie1.jpg', alt: 'Best friend since middle school <3', caption: 'Best friend since middle school <3' },
+      { src: 'gallery/andie/andie2.jpg', alt: 'Photogenic much?', caption: 'Photogenic much?' },
+      { src: 'gallery/andie/andie3.jpg', alt: 'She is beauty, she is grace', caption: 'She is beauty, she is grace' },
+      { src: 'gallery/andie/andie4.jpg', alt: 'She is a lawyer, she is a queen', caption: 'She is a lawyer, she is a queen' },
+      { src: 'gallery/andie/andie5.jpg', alt: 'She chose all these poses by herself btw', caption: 'She chose all these poses by herself btw' },
+      { src: 'gallery/andie/andie6.jpg', alt: 'New LinkedIn profile pic?', caption: 'New LinkedIn profile pic?' },
+      { src: 'gallery/andie/andie7.jpg', alt: 'Color combo in this photo is to die for', caption: 'Color combo in this photo is to die for' },
+      { src: 'gallery/andie/andie8.jpg', alt: 'Such a pretty building', caption: 'Such a pretty building' },
+      { src: 'gallery/andie/andie9.jpg', alt: 'This pose has me in tears', caption: 'This pose has me in tears' },
+      { src: 'gallery/andie/andie10.jpg', alt: 'Sassiest cat I know', caption: 'Sassiest cat I know' },
+      { src: 'gallery/andie/andie11.jpg', alt: 'Cute enough to make up for it though', caption: 'Cute enough to make up for it though' },
+    ],
+  },
 ];
