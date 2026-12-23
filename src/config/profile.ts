@@ -57,7 +57,7 @@ export const profileConfig: ProfileConfig = {
   avatar: avatarImg,
   name: 'Stephanie Ma | 马李天一',
   title: 'Engineer / Writer / Photographer',
-  bio: 'Got bored of Instagram, so I built this with Astro & JavaScript to use instead. Camera: Sony Alpha 7 IV, lenses: Sigma 24-70 mm f/2.8 Art (landscape) & Sony FE 400-800 mm f/6.3-8 G OSS (wildlife)',
+  bio: 'Got bored of Instagram, so I built this with Astro & JavaScript to use instead. It started off as a blog. The stories outgrew it and are becoming a book, so I retrofitted the site into a spatial photography gallery. Camera: Sony Alpha 7 IV, lenses: Sigma 24-70 mm f/2.8 Art (landscape) & Sony FE 400-800 mm f/6.3-8 G OSS (wildlife)',
   location: 'Houston, TX',
   email: 'stephanie.ma.2022@gmail.com',
   githubProfileUrl: 'https://example.com',
